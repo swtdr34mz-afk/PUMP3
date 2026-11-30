@@ -1,0 +1,20 @@
+# PUMP3 – changes
+
+The newest first. To release a new version: raise the number in VERSION and put its notes here under
+"## <the new number>". After the merge into main the release is made by itself (build.yml), the downloads are
+built into it, and the Discord post follows.
+
+## 1.0.0
+The first PUMP3: sidechain for hardware, no compressor. Your whole rig pumps with the kick, by MIDI CC.
+The kick from a MIDI note (LEARN), from the kick's audio (main input or side-chain, THRESHOLD and FOCUS) or from PUMP3's own 16-step GRID on the beat.
+Eight lanes, one per device: VOLUME, EXPRESSION, CUTOFF or any CC, DUCK or LIFT, five shapes (PUMP, SMOOTH, LINEAR, GATE, BOUNCE), DEPTH, REST, ATTACK, HOLD, RELEASE in beats or ms, TENSION, VELOCITY.
+TIMING per lane, early or late; PREDICT learns where the kicks fall, so slow synths can get their CC before the kick.
+The beat from the DAW, from MIDI clock (BR41NROD, a drum machine) or from its own clock.
+Through the DAW or straight to a hardware MIDI port per lane (for Ableton and the app).
+CC RATE: FAST for USB, DIN for 5-pin cables. KNOB FOLLOW: the synth's own knob sets the lane's REST.
+BR41NROD: fill the lanes with your rig. SYNC0P: every lane's TIMING from the measured latencies.
+The scope: every lane's curve live, the kicks as ticks. AMOUNT and BYPASS for the whole rig.
+Phone remote (PHONE): AMOUNT, BYPASS, lanes on/off, depths and presets on your phone over Wi-Fi.
+12 factory presets, your own presets, preset folder import; presets never touch your rig.
+A photoreal rack unit: petrol green powder coat, brushed aluminium rack ears, masking-tape names. Section zoom, the window size is kept, right click any knob for MIDI learn.
+VST3 for Windows, the Mac and Linux, AU, LV2, the app on the Mac and Linux; a Mac installer (.pkg).
