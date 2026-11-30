@@ -107,6 +107,15 @@ private:
     void applyPreset(const pump::Preset &p, const juce::String &name);
     pump::Preset currentSound();
     void settingsToEngine(double bpm);
+    /* the parameters' values, looked up once (the audio thread never searches them by name) */
+    struct Raw {
+        std::atomic<float> *amount, *bypass, *source, *note, *kickch, *threshold, *focus, *predict, *bpm, *run, *rate, *follow;
+        std::array<std::atomic<float> *, pump::kSteps> step;
+        struct Lane {
+            std::atomic<float> *on, *target, *cc, *depth, *rest, *mode, *shape, *tension, *attack, *hold, *sync, *release, *timing, *velo;
+        };
+        std::array<Lane, pump::kLanes> lane;
+    } raw{};
 
     pump::Engine engine;
     pump::Detector detector;

@@ -3,7 +3,8 @@
 /* Pump3Shot: the editor as PNGs without a window (for checking the panel's drawing), and the processor's self test.
  *   Pump3Shot --selftest
  *   Pump3Shot out.png [scale]            the whole window, and out-kick.png, out-pump.png, out-lanes1.png, out-lanes2.png
- *   Pump3Shot bench                      the GUI's speed (resize, zoom) */
+ *   Pump3Shot bench                      the GUI's speed (resize, zoom)
+ *   Pump3Shot film <dir>                 the homepage's film as frames (ffmpeg makes the mp4) */
 #include "PluginEditor.h"
 #include "PluginProcessor.h"
 #include "ui/Render.h"
@@ -168,6 +169,77 @@ static bool writePng(const juce::Image &img, const juce::String &path)
     return juce::PNGImageFormat().writeImageToStream(img, os);
 }
 
+
+/* the homepage's film: 16 s at 30 fps, 1280 x 792, four parts of 4 s (the rig, the kick, the lanes, the pump);
+ * frames into dir as f0000.png ... */
+static int filmFrames(Pump3Processor &proc, const juce::String &dir)
+{
+    juce::File out = juce::File::getCurrentWorkingDirectory().getChildFile(dir);
+    out.createDirectory();
+    std::unique_ptr<juce::AudioProcessorEditor> ed(proc.createEditor());
+    auto *pe = dynamic_cast<Pump3Editor *>(ed.get());
+    ed->setSize(pui::Panel::W, pui::Panel::H + pui::Bar::H);
+    auto &pn = pe->getPanel();
+    auto secs = pn.zoomSections();
+    const float VW = 1280.0f, VH = 792.0f, BAR = (float)pui::Bar::H;
+    auto cropFor = [&](int s) {
+        if (s < 0)
+            return juce::Rectangle<float>(0.0f, 0.0f, (float)pui::Panel::W, (float)(pui::Panel::H + pui::Bar::H));
+        auto r = secs[(size_t)s].area.getUnion(secs[(size_t)s].tab).expanded(16.0f).translated(0.0f, BAR);
+        /* (to the film's shape) */
+        float w = r.getWidth(), h = r.getHeight();
+        if (w / h > VW / VH)
+            h = w * VH / VW;
+        else
+            w = h * VW / VH;
+        return juce::Rectangle<float>(w, h).withCentre(r.getCentre());
+    };
+    juce::AudioBuffer<float> buf(2, 200);
+    const int fps = 30, frames = 16 * fps;
+    for (int f = 0; f < frames; ++f) {
+        const float t = (float)f / (float)fps;
+        /* what happens */
+        if (f == 5 * fps)
+            proc.setParam("step7", 1.0f), proc.setParam("step15", 1.0f);
+        if (f == 6 * fps)
+            proc.setParam("step11", 1.0f);
+        if (f == 7 * fps)
+            proc.setParam("step7", 0.0f), proc.setParam("step15", 0.0f), proc.setParam("step11", 0.0f);
+        if (t >= 8.4f && t < 11.6f) {
+            float k = (t - 8.4f) / 3.2f;
+            proc.setParam("l1depth", 95.0f - 60.0f * std::sin(k * 3.14159f));
+            pn.flash(0, "DEPTH  " + proc.param("l1depth")->getCurrentValueAsText());
+        }
+        if (f == (int)(9.6f * fps))
+            proc.setParam("l2shape", 1.0f), pn.flash(1, "SHAPE  SMOOTH");
+        if (f == (int)(10.6f * fps))
+            proc.setParam("l4shape", 4.0f), pn.flash(3, "SHAPE  BOUNCE");
+        if (t >= 12.3f && t < 15.7f) {
+            float k = (t - 12.3f) / 3.4f;
+            proc.setParam("amount", 100.0f - 65.0f * std::sin(k * 3.14159f));
+        }
+        for (int b = 0; b < 8; ++b) {
+            juce::MidiBuffer m;
+            buf.clear();
+            proc.processBlock(buf, m);
+        }
+        pn.poll();
+        const int part = juce::jlimit(0, 3, (int)(t / 4.0f));
+        auto r = cropFor(part == 0 ? -1 : (part == 1 ? 0 : (part == 2 ? 2 : 1)));
+        juce::Image img(juce::Image::RGB, (int)VW, (int)VH, true);
+        {
+            juce::Graphics g(img);
+            g.fillAll(juce::Colour(0xff0c1111));
+            const float z = VW / r.getWidth();
+            g.addTransform(juce::AffineTransform::translation(-r.getX(), -r.getY()).scaled(z));
+            ed->paintEntireComponent(g, true);
+        }
+        writePng(img, dir + "/f" + juce::String(f).paddedLeft('0', 4) + ".png");
+    }
+    std::printf("wrote %d frames into %s\n", frames, out.getFullPathName().toRawUTF8());
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
@@ -194,6 +266,8 @@ int main(int argc, char **argv)
     int64_t t = 0;
     play(proc, 700, false, false, nullptr, &t);
 
+    if (argc > 2 && juce::String(argv[1]) == "film")
+        return filmFrames(proc, argv[2]);
     if (argc > 1 && juce::String(argv[1]) == "bench") {
         std::unique_ptr<juce::AudioProcessorEditor> be(proc.createEditor());
         auto &pn = dynamic_cast<Pump3Editor *>(be.get())->getPanel();

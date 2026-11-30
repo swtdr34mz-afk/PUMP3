@@ -103,6 +103,19 @@ Pump3Processor::Pump3Processor()
                          .withInput("Kick", juce::AudioChannelSet::stereo(), false)),
       params(*this, nullptr, "PARAMS", layout())
 {
+    auto r = [this](const juce::String &id) { return params.getRawParameterValue(id); };
+    raw.amount = r("amount"), raw.bypass = r("bypass"), raw.source = r("source"), raw.note = r("note"), raw.kickch = r("kickch");
+    raw.threshold = r("threshold"), raw.focus = r("focus"), raw.predict = r("predict"), raw.bpm = r("bpm"), raw.run = r("run");
+    raw.rate = r("rate"), raw.follow = r("follow");
+    for (int s = 0; s < kSteps; ++s)
+        raw.step[(size_t)s] = r("step" + juce::String(s + 1));
+    for (int i = 0; i < kLanes; ++i) {
+        auto &L = raw.lane[(size_t)i];
+        L.on = r(lid(i, "on")), L.target = r(lid(i, "target")), L.cc = r(lid(i, "cc")), L.depth = r(lid(i, "depth"));
+        L.rest = r(lid(i, "rest")), L.mode = r(lid(i, "mode")), L.shape = r(lid(i, "shape")), L.tension = r(lid(i, "tension"));
+        L.attack = r(lid(i, "attack")), L.hold = r(lid(i, "hold")), L.sync = r(lid(i, "sync")), L.release = r(lid(i, "release"));
+        L.timing = r(lid(i, "timing")), L.velo = r(lid(i, "velo"));
+    }
     for (int i = 0; i < kLanes; ++i) {
         rig[(size_t)i].name = ROLE[i];
         channel[(size_t)i] = i + 1;
@@ -192,37 +205,38 @@ juce::String Pump3Processor::laneText(int lane, const char *what)
 void Pump3Processor::settingsToEngine(double bpm)
 {
     juce::ignoreUnused(bpm);
-    engine.master = value("amount") / 100.0f;
-    engine.bypass = value("bypass") > 0.5f;
-    engine.rate = value("rate") > 0.5f ? RATE_DIN : RATE_FAST;
+    engine.master = raw.amount->load() / 100.0f;
+    engine.bypass = raw.bypass->load() > 0.5f;
+    engine.rate = raw.rate->load() > 0.5f ? RATE_DIN : RATE_FAST;
     Kick &k = engine.kick;
-    k.source = juce::jlimit(0, kSources - 1, (int)value("source"));
-    k.note = (int)value("note");
-    k.channel = (int)value("kickch");
-    k.thresholdDb = value("threshold");
-    k.focusHz = value("focus");
-    k.predict = value("predict") > 0.5f;
+    k.source = juce::jlimit(0, kSources - 1, (int)raw.source->load());
+    k.note = (int)raw.note->load();
+    k.channel = (int)raw.kickch->load();
+    k.thresholdDb = raw.threshold->load();
+    k.focusHz = raw.focus->load();
+    k.predict = raw.predict->load() > 0.5f;
     for (int s = 0; s < kSteps; ++s)
-        k.grid[(size_t)s] = value("step" + juce::String(s + 1)) > 0.5f;
+        k.grid[(size_t)s] = raw.step[(size_t)s]->load() > 0.5f;
     for (int i = 0; i < kLanes; ++i) {
         Lane &l = engine.lanes[(size_t)i];
-        l.on = value(lid(i, "on")) > 0.5f;
-        l.target = (int)value(lid(i, "target"));
-        l.cc = (int)value(lid(i, "cc"));
+        const auto &L = raw.lane[(size_t)i];
+        l.on = L.on->load() > 0.5f;
+        l.target = (int)L.target->load();
+        l.cc = (int)L.cc->load();
         l.channel = channel[(size_t)i].load();
         l.port = slot[(size_t)i].load();
         const int rp = restPending[(size_t)i].load();
-        l.rest = rp >= 0 ? rp : (int)value(lid(i, "rest"));
-        l.depth = value(lid(i, "depth")) / 100.0f;
-        l.mode = (int)value(lid(i, "mode"));
-        l.shape = (int)value(lid(i, "shape"));
-        l.tension = value(lid(i, "tension")) / 100.0f;
-        l.attackMs = value(lid(i, "attack"));
-        l.holdMs = value(lid(i, "hold"));
-        l.sync = value(lid(i, "sync")) > 0.5f;
-        l.release = value(lid(i, "release"));
-        l.timingMs = value(lid(i, "timing"));
-        l.velo = value(lid(i, "velo")) / 100.0f;
+        l.rest = rp >= 0 ? rp : (int)L.rest->load();
+        l.depth = L.depth->load() / 100.0f;
+        l.mode = (int)L.mode->load();
+        l.shape = (int)L.shape->load();
+        l.tension = L.tension->load() / 100.0f;
+        l.attackMs = L.attack->load();
+        l.holdMs = L.hold->load();
+        l.sync = L.sync->load() > 0.5f;
+        l.release = L.release->load();
+        l.timingMs = L.timing->load();
+        l.velo = L.velo->load() / 100.0f;
     }
 }
 
@@ -278,14 +292,14 @@ void Pump3Processor::processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBu
         t.bpm = clock.bpm();
         from = 2;
     }
-    const double ownBpm = value("bpm");
-    if (!t.beat && value("run") > 0.5f) {
+    const double ownBpm = raw.bpm->load();
+    if (!t.beat && raw.run->load() > 0.5f) {
         t.beat = true;
         t.ppq = ownPpq;
         t.bpm = ownBpm;
         ownPpq += (double)n / (sr * 60.0 / ownBpm);
         from = 3;
-    } else if (value("run") < 0.5f)
+    } else if (raw.run->load() < 0.5f)
         ownPpq = 0.0;
     if (!t.beat)
         t.bpm = hostBpm > 1.0 ? hostBpm : (clock.bpm() > 1.0 && from == 2 ? clock.bpm() : ownBpm);
@@ -298,7 +312,7 @@ void Pump3Processor::processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBu
 
     /* ---- the kicks: MIDI notes (and LEARN, and KNOB FOLLOW), or the kick's audio */
     const Kick &k = engine.kick;
-    const bool follow = value("follow") > 0.5f;
+    const bool follow = raw.follow->load() > 0.5f;
     for (const auto m : midi) {
         const auto &msg = m.getMessage();
         if (msg.isNoteOn()) {
