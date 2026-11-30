@@ -87,6 +87,16 @@ static int selftest()
         check(a == b, "state: round trip");
         check(q.rig[2].name == "MINILOGUE" && q.channel[2].load() == 9, "state: the rig comes back");
 
+        /* (pluginval's state test: an on / off parameter left between 0 and 1, the state restored - exactly) */
+        {
+            auto *st = q.param("step1");
+            st->setValueNotifyingHost(0.69f);
+            juce::MemoryBlock m1;
+            q.getStateInformation(m1);
+            st->setValueNotifyingHost(0.71f);
+            q.setStateInformation(m1.getData(), (int)m1.getSize());
+            check(std::fabs(st->getValue() - 1.0f) < 0.01f, "state: an on / off parameter restored exactly");
+        }
         /* a preset changes the pump, not the rig */
         q.setCurrentProgram(4);
         check(q.rig[2].name == "MINILOGUE" && q.value("l3on") > 0.5f, "preset: the rig stays");

@@ -659,6 +659,17 @@ void Pump3Processor::setStateInformation(const void *data, int sizeInBytes)
         }
     }
     params.replaceState(state);
+    /* (replaceState leaves a parameter alone when its saved value equals its current one after rounding - an on / off
+     * parameter at 0.7 stays at 0.7 though 1 was saved: every one set to exactly what was saved) */
+    for (auto *ap : getParameters())
+        if (auto *rp = dynamic_cast<juce::RangedAudioParameter *>(ap)) {
+            auto pt = state.getChildWithProperty("id", rp->getParameterID());
+            if (!pt.isValid() || !pt.hasProperty("value"))
+                continue;
+            const float want = rp->convertTo0to1((float)(double)pt.getProperty("value"));
+            if (std::fabs(rp->getValue() - want) > 1.0e-6f)
+                rp->setValueNotifyingHost(want);
+        }
     for (auto &p : restPending)
         p = -1;
     rigChanged();
