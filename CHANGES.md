@@ -4,6 +4,10 @@ The newest first. To release a new version: raise the number in VERSION and put 
 "## <the new number>". After the merge into main the release is made by itself (build.yml), the downloads are
 built into it, and the Discord post follows.
 
+## 1.0.1
+<!-- no-announce -->
+Mac: the installer now puts the VST3 into VST3/SWTDR34MZ, next to the other swtdr34mz plugins, and removes an older copy lying directly in VST3.
+
 ## 1.0.0
 The first PUMP3: sidechain for hardware, no compressor. Your whole rig pumps with the kick, by MIDI CC.
 The kick from a MIDI note (LEARN), from the kick's audio (main input or side-chain, THRESHOLD and FOCUS) or from PUMP3's own 16-step GRID on the beat.
