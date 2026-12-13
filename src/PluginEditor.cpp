@@ -9,7 +9,7 @@ namespace pui
 Bar::Bar(Pump3Processor &p) : proc(p)
 {
     /* PHONE: the phone remote's QR code */
-    phone = proc.remote.makeButton(col::PRINT, juce::Colour(0xff1f2a2a), swtd::remote::Remote::Style::hardware, font(15.0f, true));
+    phone = proc.remote.makeButton(col::PRINT, juce::Colour(0xff16181e), swtd::remote::Remote::Style::hardware, font(15.0f, true));
     phone->setBounds(816, 7, 100, H - 14);
     addAndMakeVisible(*phone);
     timerCallback();
@@ -49,19 +49,19 @@ void Bar::timerCallback()
 
 void Bar::paint(juce::Graphics &g)
 {
-    g.setGradientFill(juce::ColourGradient(juce::Colour(0xff1f2828), 0, 0, juce::Colour(0xff111717), 0, (float)H, false));
+    g.setGradientFill(juce::ColourGradient(juce::Colour(0xff15171a), 0, 0, juce::Colour(0xff0b0c0e), 0, (float)H, false));
     g.fillAll();
-    g.setColour(juce::Colour(0xff050808));
-    g.fillRect(0.0f, (float)H - 2.0f, (float)getWidth(), 2.0f);
+    g.setColour(juce::Colour(0xff00d4ff).withAlpha(0.35f));
+    g.fillRect(0.0f, (float)H - 1.0f, (float)getWidth(), 1.0f);
     auto mouse = getMouseXYRelative().toFloat();
     for (int b = 0; b < NB; ++b) {
         auto r = box(b);
         bool over = isMouseOver() && r.contains(mouse);
         if (b == B_PRESET) {
-            g.setColour(juce::Colour(0xff0a0806));
-            g.fillRoundedRectangle(r, 4.0f);
-            g.setColour(juce::Colour(over ? 0xff6a5a40 : 0xff3a3226));
-            g.drawRoundedRectangle(r.reduced(0.5f), 4.0f, 1.2f);
+            g.setColour(juce::Colour(0xff16181e));
+            g.fillRoundedRectangle(r, 5.0f);
+            g.setColour(juce::Colour(0xff00d4ff).withAlpha(over ? 0.8f : 0.45f));
+            g.drawRoundedRectangle(r.reduced(0.5f), 5.0f, 1.2f);
             g.setColour(col::AMBER);
             g.setFont(lcdFont(22.0f));
             g.drawFittedText(shown, r.reduced(14, 0).withTrimmedRight(20).toNearestInt(), juce::Justification::centredLeft, 1, 0.8f);
@@ -70,13 +70,10 @@ void Bar::paint(juce::Graphics &g)
             g.drawText(juce::String::fromUTF8("\xe2\x96\xbe"), r.removeFromRight(28.0f), juce::Justification::centred);
             continue;
         }
-        g.setGradientFill(juce::ColourGradient(juce::Colour(over ? 0xff3d4848 : 0xff2d3636), r.getX(), r.getY(), juce::Colour(over ? 0xff283131 : 0xff1d2424),
-                                               r.getX(), r.getBottom(), false));
+        g.setColour(juce::Colour(0xff00d4ff).withAlpha(over ? 0.14f : 0.05f));
         g.fillRoundedRectangle(r, 5.0f);
-        g.setColour(juce::Colour(0x30ffffff));
-        g.drawHorizontalLine((int)r.getY() + 1, r.getX() + 4, r.getRight() - 4);
-        g.setColour(juce::Colour(0xff060909));
-        g.drawRoundedRectangle(r, 5.0f, 1.2f);
+        g.setColour(juce::Colour(0xff00d4ff).withAlpha(over ? 0.9f : 0.5f));
+        g.drawRoundedRectangle(r.reduced(0.5f), 5.0f, 1.2f);
         juce::String t = b == B_PREV ? juce::String::fromUTF8("\xe2\x97\x80") : b == B_NEXT ? juce::String::fromUTF8("\xe2\x96\xb6")
                          : b == B_SAVE ? "SAVE" : b == B_BRAIN ? "BR41NROD" : b == B_SYNC ? "SYNC0P" : b == B_SMALLER ? "A-" : "A+";
         auto tr = r;
@@ -84,7 +81,7 @@ void Bar::paint(juce::Graphics &g)
             /* a lamp: lit when that tool's file is there */
             bool on = b == B_BRAIN ? brainDevices > 0 : syncThere;
             auto lamp = juce::Rectangle<float>(7.0f, 7.0f).withCentre({r.getX() + 13.0f, r.getCentreY()});
-            g.setColour(on ? juce::Colour(0xff00d1e0) : juce::Colour(0xff2a3434));
+            g.setColour(on ? juce::Colour(0xffc04dff) : juce::Colour(0xff2a2d33));
             g.fillEllipse(lamp);
             tr = r.withTrimmedLeft(16.0f);
         }
