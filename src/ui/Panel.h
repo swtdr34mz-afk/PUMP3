@@ -34,8 +34,9 @@ juce::Font lcdFont(float size);
 
 namespace col
 {
-const juce::Colour PRINT(0xffe8dfc6), PRINT_SOFT(0xffa9a38f), AMBER(0xffffa53c), AMBER_DIM(0xff3a2410), RED(0xffff4a2a),
-    GREEN(0xff7be08a), PETROL(0xff1c3a3a), INK(0xff191612);
+/* the glass look (C0PYC4T / HERZRASEN): AMBER is the displays' lit colour (cyan here) */
+const juce::Colour PRINT(0xffe9eef0), PRINT_SOFT(0xff8a929c), AMBER(0xff00d4ff), AMBER_DIM(0xff0c2a33), RED(0xffff5a4a),
+    GREEN(0xff4dff9a), PETROL(0xff16181e), INK(0xff0a0b0d);
 juce::Colour lane(int i);
 } // namespace col
 
