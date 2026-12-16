@@ -12,6 +12,8 @@ Bar::Bar(Pump3Processor &p) : proc(p)
     phone = proc.remote.makeButton(col::PRINT, juce::Colour(0xff16181e), swtd::remote::Remote::Style::hardware, font(15.0f, true));
     phone->setBounds(816, 7, 100, H - 14);
     addAndMakeVisible(*phone);
+    kofi.setBounds(1494 - 8 - 26, (H - 26) / 2, 26, 26);
+    addAndMakeVisible(kofi);
     timerCallback();
     startTimerHz(6);
 }

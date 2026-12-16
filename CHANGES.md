@@ -5,6 +5,7 @@ The newest first. To release a new version: raise the number in VERSION and put 
 built into it, and the Discord post follows.
 
 ## Unreleased
+- New: a small Ko-fi button in front of A-. <!-- no-announce -->
 
 ## 1.1.0
 - New look: dark glass panel with glowing dot-matrix headings, ring knobs and lit switches, the same style as C0PYC4T and HERZRASEN.
