@@ -6,6 +6,7 @@
  * it opens as large as the screen allows. Section zoom: a click on a section's name. */
 #pragma once
 #include "PluginProcessor.h"
+#include "SwtdKofi.h"   /* (a copy of swtd-common's) */
 #include "SectionZoom.h"
 #include "ui/Panel.h"
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -40,6 +41,7 @@ private:
     std::unique_ptr<juce::AlertWindow> dialog;
     std::unique_ptr<juce::FileChooser> chooser;
     std::unique_ptr<juce::Component> phone;
+    swtd::KofiButton kofi;   /* in front of A- */
 };
 } // namespace pui
 
