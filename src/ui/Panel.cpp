@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (PUMP3 · SWTD AUDIO) */
 #include "Panel.h"
+#include "../SwtdGesture.h"
 #include "SwtdGlass.h"
 namespace gl = swtd::glass;
 #include "../Links.h"
@@ -148,7 +149,7 @@ struct Panel::Knob : juce::Component, juce::SettableTooltipClient
     {
         const int steps = param->getNumSteps();
         float step = steps > 1 && steps < 200 ? 1.0f / (float)(steps - 1) : 0.02f;
-        float v = juce::jlimit(0.0f, 1.0f, value + (w.deltaY > 0 ? step : -step) * (steps > 1 && steps < 200 ? 1.0f : std::fabs(w.deltaY) * 5.0f));
+        float v = juce::jlimit(0.0f, 1.0f, value + ((swtd::wheelSteps(this, w) * step)) * (steps > 1 && steps < 200 ? 1.0f : std::fabs(w.deltaY) * 5.0f));
         att->setValueAsCompleteGesture(param->convertFrom0to1(v));
         show();
     }
@@ -395,7 +396,7 @@ struct Panel::Lcd : juce::Component, juce::SettableTooltipClient
     void mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &w) override
     {
         if (wheel)
-            wheel(w.deltaY > 0 ? 1 : -1);
+            wheel(swtd::wheelSteps(this, w));
     }
 };
 
