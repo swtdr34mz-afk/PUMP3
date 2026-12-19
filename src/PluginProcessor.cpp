@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 swtdr34mz (PUMP3 · SWTD AUDIO) */
 #include "PluginProcessor.h"
+#include "SwtdGesture.h"
 #include "Links.h"
 #include "PluginEditor.h"
 #include <algorithm>
@@ -190,9 +191,9 @@ void Pump3Processor::prepareToPlay(double sampleRate, int samplesPerBlock)
 void Pump3Processor::setParam(const juce::String &id, float plain)
 {
     if (auto *p = param(id)) {
-        p->beginChangeGesture();
+        swtd::gestureBegin(p);
         p->setValueNotifyingHost(p->convertTo0to1(plain));
-        p->endChangeGesture();
+        swtd::gestureEnd(p);
     }
 }
 
