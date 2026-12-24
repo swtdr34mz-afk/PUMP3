@@ -7,6 +7,7 @@ namespace gl = swtd::glass;
 #include "../Links.h"
 #include "BinaryData.h"
 #include <cmath>
+#include "../SwtdPicture.h"
 
 using dfui::renderKnob;
 using dfui::renderRectButton;
@@ -1002,14 +1003,14 @@ juce::Image Panel::makeBackground(juce::Rectangle<float> area, float sc)
         hot.push_back(k->getBounds().toFloat().getCentre());
     for (auto *b : buttons)
         hot.push_back(b->getBounds().toFloat().getCentre());
-    juce::Image face(juce::Image::ARGB, juce::jmax(1, (int)std::ceil(area.getWidth() * sc)), juce::jmax(1, (int)std::ceil(area.getHeight() * sc)), true);
+    juce::Image face = swtd::picture(juce::Image::ARGB, juce::jmax(1, (int)std::ceil(area.getWidth() * sc)), juce::jmax(1, (int)std::ceil(area.getHeight() * sc)), true);
     {
         juce::Graphics g(face);
         g.addTransform(juce::AffineTransform::translation(-area.getX(), -area.getY()).scaled(sc));
         gl::background(g, {0.0f, 0.0f, (float)W, (float)H});
     }
     /* the print, on its own layer: then rubbed thin where hands go */
-    juce::Image ink(juce::Image::ARGB, face.getWidth(), face.getHeight(), true);
+    juce::Image ink = swtd::picture(juce::Image::ARGB, face.getWidth(), face.getHeight(), true);
     {
         juce::Graphics g(ink);
         g.addTransform(juce::AffineTransform::translation(-area.getX(), -area.getY()).scaled(sc));

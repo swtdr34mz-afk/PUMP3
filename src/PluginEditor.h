@@ -10,6 +10,7 @@
 #include "SectionZoom.h"
 #include "ui/Panel.h"
 #include <juce_audio_utils/juce_audio_utils.h>
+#include "SwtdPicture.h"
 
 namespace pui
 {
@@ -64,4 +65,5 @@ private:
     std::unique_ptr<szoom::Driver> zoom;
     juce::TooltipWindow tips{this, 700};
     bool sized = false;
+    swtd::SoftWindow softWindow{*this};          /* Windows: drawn in software (SwtdPicture.h) */
 };
