@@ -275,8 +275,8 @@ Pump3Editor::Pump3Editor(Pump3Processor &p) : AudioProcessorEditor(p), proc(p), 
     if (auto *d = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay())
         area = d->userArea;
     double fit = juce::jlimit(0.4, 2.0, juce::jmin((area.getWidth() - 40) / W, (area.getHeight() - 90) / H));
-    /* the very first time: as large as the screen allows (90 % of its width, 85 % of its height) */
-    const double first = juce::jlimit(0.4, fit, juce::jmin(area.getWidth() * 0.9 / W, area.getHeight() * 0.85 / H));
+    /* the very first time: its own size, smaller where that takes too much of the screen (there is a DAW behind it) */
+    const double first = juce::jlimit(0.4, fit, juce::jmin(1.0, area.getWidth() * 0.78 / W, area.getHeight() * 0.74 / H));
     const double kept = (double)proc.uiScale.load();
     const bool keptSet = proc.uiScaleSet;
     setResizable(true, true);
